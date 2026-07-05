@@ -1,0 +1,29 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  
+  security:
+    require-ssl: true
+
+server:
+  ssl:
+    enabled: true
+
+logging:
+  level:
+    com.sismop: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+    root: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+sinap:
+  jwt:
+    expiration: 86400000 # 24 hours

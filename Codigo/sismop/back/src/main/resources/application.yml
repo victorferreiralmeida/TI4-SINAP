@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: sinap-backend
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sinap
+    username: ${DB_USERNAME:sinap}
+    password: ${DB_PASSWORD:sinap}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+  
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  
+  security:
+    require-ssl: false
+  
+server:
+  port: 8080
+
+logging:
+  level:
+    com.sismop: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+sinap:
+  jwt:
+    secret: ${JWT_SECRET:sinap-secret-key-should-be-changed-in-production-this-must-be-at-least-512-bits-long-for-hs512-algorithm-to-work-properly}
+    expiration: 86400000 # 24 hours in milliseconds
+  
+  upload:
+    max-file-size: 10MB
+    allowed-extensions: ret,txt,csv
+    temp-directory: ${TEMP_DIR:/tmp/sinap-uploads}
+  
+  cnab:
+    validation:
+      strict-mode: true
+      skip-checksum: false
