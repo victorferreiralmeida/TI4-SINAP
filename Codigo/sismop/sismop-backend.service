@@ -1,0 +1,45 @@
+# SystemD Service File for SISMOP Backend
+# Place this file in /etc/systemd/system/sismop-backend.service
+
+[Unit]
+Description=SISMOP Backend - Spring Boot Application
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=sismop
+Group=sismop
+WorkingDirectory=/opt/sismop/backend
+
+# Environment variables
+Environment="SPRING_PROFILES_ACTIVE=dev"
+Environment="DATABASE_URL=jdbc:postgresql://localhost:5432/sinap"
+Environment="DB_USERNAME=sinap"
+Environment="DB_PASSWORD="
+Environment="JWT_SECRET="
+Environment="TEMP_DIR=/var/lib/sismop/uploads"
+Environment="SERVER_PORT=8080"
+
+# Java options
+Environment="JAVA_OPTS=-Xmx512m -Xms256m"
+
+# Start command
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/sismop/backend/sinap-backend-1.0.0.jar
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sismop-backend
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

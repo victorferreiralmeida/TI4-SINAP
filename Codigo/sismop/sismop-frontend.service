@@ -1,0 +1,37 @@
+# SystemD Service File for SISMOP Frontend
+# Place this file in /etc/systemd/system/sismop-frontend.service
+
+[Unit]
+Description=SISMOP Frontend - Next.js Application
+After=network.target sismop-backend.service
+
+[Service]
+Type=simple
+User=sismop
+Group=sismop
+WorkingDirectory=/opt/sismop/frontend
+
+# Environment variables
+Environment="NODE_ENV=development"
+Environment="BACKEND_URL=http://localhost:8080"
+Environment="NEXT_PUBLIC_API_URL=http://localhost:8080"
+Environment="PORT=3000"
+
+# Start command - using npm run dev for development mode
+ExecStart=/usr/bin/npm run dev
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sismop-frontend
+
+# Security
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+
