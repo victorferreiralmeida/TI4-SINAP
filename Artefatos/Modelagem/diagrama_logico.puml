@@ -1,0 +1,251 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+skinparam packageStyle rectangle
+hide circle
+hide methods
+hide stereotypes
+
+
+' ================= ENUMS COMO TIPOS =================
+entity TipoUsuario <<enumeration>> {
+  CLIENTE
+  BACKOFFICE
+}
+
+entity StatusUsuario <<enumeration>> {
+  ATIVO
+  INATIVO
+}
+
+entity Natureza <<enumeration>> {
+  C
+  D
+  A
+  R
+}
+
+entity OrigemMov <<enumeration>> {
+  CNAB
+  MANUAL
+}
+
+entity StatusConvite <<enumeration>> {
+  PENDENTE
+  ACEITO
+  CANCELADO
+  EXPIRADO
+}
+
+' ================= TABELAS =================
+entity Usuario {
+  *idUsuario : UUID
+  --
+  nome : String
+  email : String
+  senhaHash : String
+  telefone : String
+  tipo : TipoUsuario
+  status : StatusUsuario
+  createdAt : DateTime
+}
+
+entity Cliente {
+  *idCliente : UUID
+  --
+  razaoSocial : String
+  cnpj : String
+  inscricaoEstadual : String
+  endereco : String
+}
+
+entity ClienteUsuario {
+  *idCliente : UUID <<FK>>
+  *idUsuario : UUID <<FK>>
+  --
+  dataVinculo : Date
+  ativo : Boolean
+}
+
+entity Convite {
+  *idConvite : UUID
+  --
+  idCliente : UUID <<FK>>
+  emailDestino : String
+  idExterno : String
+  dataExpiracao : DateTime
+  status : StatusConvite
+  criadoEm : DateTime
+}
+
+entity Projeto {
+  *idProjeto : UUID
+  --
+  idCliente : UUID <<FK>>
+  nome : String
+  objetivo : Text
+  situacao : String
+  dataInicio : Date
+  dataFim : Date
+  idCoordenador : UUID <<FK>>
+}
+
+entity Banco {
+  *idBanco : UUID
+  --
+  ispb : String
+  compe : String
+  nome : String
+  cnpj : String
+}
+
+entity AgenciaBancaria {
+  *idAgencia : UUID
+  --
+  idBanco : UUID <<FK>>
+  numero : String
+  dv : String
+  endereco : String
+}
+
+entity ContaBancaria {
+  *idConta : UUID
+  --
+  idBanco : UUID <<FK>>
+  idAgencia : UUID <<FK>>
+  idCliente : UUID <<FK>>
+  numero : String
+  dv : String
+  tipo : String
+  moeda : String
+  ativa : Boolean
+}
+
+entity ContaProjeto {
+  *idConta : UUID <<FK>>
+  *idProjeto : UUID <<FK>>
+  --
+  dataVinculo : Date
+  observacao : Text
+}
+
+entity ArquivoRecebido {
+  *idArquivo : UUID
+  --
+  bancoOrigem : String
+  formato : String
+  dataReferencia : Date
+  hash : String
+  caminho : String
+  versao : String
+}
+
+entity MovimentoBancario {
+  *idMov : UUID
+  --
+  idConta : UUID <<FK>>
+  idArquivo : UUID <<FK>>
+  dataHora : DateTime
+  valor : Decimal
+  natureza : Natureza
+  historicoTxt : Text
+  nossoNumero : String
+  nsu : String
+  origem : OrigemMov
+}
+
+entity MovimentoDiarioSintetico {
+  *idMovSint : UUID
+  --
+  idConta : UUID <<FK>>
+  data : Date
+  creditoTotal : Decimal
+  debitoTotal : Decimal
+  aplicacaoTotal : Decimal
+  resgateTotal : Decimal
+}
+
+entity FundoAtivo {
+  *idFundo : UUID
+  --
+  cnpjFundo : String
+  nome : String
+  administrador : String
+  classe : String
+}
+
+entity HistoricoCotas {
+  *idFundo : UUID <<FK>>
+  *data : Date
+  --
+  valorCota : Decimal
+  fonte : String
+  obtencao : String
+}
+
+entity HistoricoContaAtivo {
+  *idConta : UUID <<FK>>
+  *idFundo : UUID <<FK>>
+  *data : Date
+  --
+  qtdCotas : Decimal
+  valorAplicado : Decimal
+  variacao : Decimal
+  tipoMov : String
+  observacao : Text
+}
+
+entity ContaFundo {
+  *idConta : UUID <<FK>>
+  *idFundo : UUID <<FK>>
+  --
+  dataInicio : Date
+  dataFim : Date
+  situacao : String
+}
+
+entity HistoricoContaPoupanca {
+  *idConta : UUID <<FK>>
+  *data : Date
+  --
+  saldo : Decimal
+  rendimentoDia : Decimal
+  aniversario : Date
+  taxa : Decimal
+}
+
+entity SaldoBancarioPublicado {
+  *idConta : UUID <<FK>>
+  *data : Date
+  --
+  saldoInicial : Decimal
+  saldoFinal : Decimal
+  statusPublicacao : String
+}
+
+' ================= RELACIONAMENTOS =================
+Cliente ||--o{ Projeto : possui
+Cliente ||--o{ ClienteUsuario : vincula
+Usuario ||--o{ ClienteUsuario : vincula
+Cliente ||--o{ Convite : emite
+
+Banco ||--o{ AgenciaBancaria
+AgenciaBancaria ||--o{ ContaBancaria
+Cliente ||--o{ ContaBancaria
+
+Projeto ||--o{ ContaProjeto
+ContaBancaria ||--|| ContaProjeto : vincula
+
+ContaBancaria ||--o{ MovimentoBancario
+ArquivoRecebido ||--o{ MovimentoBancario
+ContaBancaria ||--o{ MovimentoDiarioSintetico
+
+FundoAtivo ||--o{ HistoricoCotas
+ContaBancaria ||--o{ ContaFundo
+FundoAtivo ||--o{ ContaFundo
+MovimentoDiarioSintetico ||--o{ HistoricoContaAtivo
+
+ContaBancaria ||--o{ HistoricoContaPoupanca
+ContaBancaria ||--o{ SaldoBancarioPublicado
+
+@enduml

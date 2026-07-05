@@ -1,0 +1,235 @@
+@startuml
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+}
+
+' ================= Enums =================
+enum TipoUsuario {
+  CLIENTE
+  BACKOFFICE
+}
+enum StatusUsuario {
+  ATIVO
+  INATIVO
+}
+enum Natureza {
+  C
+  D
+  A
+  R
+}
+enum OrigemMov {
+  CNAB
+  MANUAL
+}
+enum StatusConvite {
+  PENDENTE
+  ACEITO
+  CANCELADO
+  EXPIRADO
+}
+
+' ================= Entities =================
+class Usuario {
+  +idUsuario: UUID
+  +nome: String
+  +email: String
+  +senhaHash: String
+  +telefone: String
+  +tipo: TipoUsuario
+  +status: StatusUsuario
+  +createdAt: DateTime
+}
+
+class Cliente {
+  +idCliente: UUID
+  +razaoSocial: String
+  +cnpj: String
+  +inscricaoEstadual: String
+  +endereco: String
+}
+
+class ClienteUsuario {
+  +idCliente: UUID
+  +idUsuario: UUID
+  +dataVinculo: Date
+  +ativo: Boolean
+}
+
+class Convite {
+  +idConvite: UUID
+  +idCliente: UUID
+  +emailDestino: String
+  +idExterno: String
+  +dataExpiracao: DateTime
+  +status: StatusConvite
+  +criadoEm: DateTime
+}
+
+class Projeto {
+  +idProjeto: UUID
+  +idCliente: UUID
+  +nome: String
+  +objetivo: Text
+  +situacao: String
+  +dataInicio: Date
+  +dataFim: Date
+  +idCoordenador: UUID
+}
+
+class Banco {
+  +idBanco: UUID
+  +ispb: String
+  +compe: String
+  +nome: String
+  +cnpj: String
+}
+
+class AgenciaBancaria {
+  +idAgencia: UUID
+  +idBanco: UUID
+  +numero: String
+  +dv: String
+  +endereco: String
+}
+
+class ContaBancaria {
+  +idConta: UUID
+  +idBanco: UUID
+  +idAgencia: UUID
+  +idCliente: UUID
+  +numero: String
+  +dv: String
+  +tipo: String
+  +moeda: String
+  +ativa: Boolean
+}
+
+class ContaProjeto {
+  +idConta: UUID
+  +idProjeto: UUID
+  +dataVinculo: Date
+  +observacao: Text
+}
+
+class ArquivoRecebido {
+  +idArquivo: UUID
+  +bancoOrigem: String
+  +formato: String
+  +dataReferencia: Date
+  +hash: String
+  +caminho: String
+  +versao: String
+}
+
+class MovimentoBancario {
+  +idMov: UUID
+  +idConta: UUID
+  +idArquivo: UUID
+  +dataHora: DateTime
+  +valor: Decimal
+  +natureza: Natureza
+  +historicoTxt: Text
+  +nossoNumero: String
+  +nsu: String
+  +origem: OrigemMov
+}
+
+class MovimentoDiarioSintetico {
+  +idMovSint: UUID
+  +idConta: UUID
+  +data: Date
+  +creditoTotal: Decimal
+  +debitoTotal: Decimal
+  +aplicacaoTotal: Decimal
+  +resgateTotal: Decimal
+}
+
+class FundoAtivo {
+  +idFundo: UUID
+  +cnpjFundo: String
+  +nome: String
+  +administrador: String
+  +classe: String
+}
+
+class HistoricoCotas {
+  +idFundo: UUID
+  +data: Date
+  +valorCota: Decimal
+  +fonte: String
+  +obtencao: String
+}
+
+class HistoricoContaAtivo {
+  +idConta: UUID
+  +idFundo: UUID
+  +data: Date
+  +qtdCotas: Decimal
+  +valorAplicado: Decimal
+  +variacao: Decimal
+  +tipoMov: String
+  +observacao: Text
+}
+
+class ContaFundo {
+  +idConta: UUID
+  +idFundo: UUID
+  +dataInicio: Date
+  +dataFim: Date
+  +situacao: String
+}
+
+class HistoricoContaPoupanca {
+  +idConta: UUID
+  +data: Date
+  +saldo: Decimal
+  +rendimentoDia: Decimal
+  +aniversario: Date
+  +taxa: Decimal
+}
+
+class SaldoBancarioPublicado {
+  +idConta: UUID
+  +data: Date
+  +saldoInicial: Decimal
+  +saldoFinal: Decimal
+  +statusPublicacao: String
+}
+
+' ================= Relationships =================
+Cliente "1" o-- "0..*" Projeto : possui
+Cliente "1" o-- "0..*" ClienteUsuario : mapeia >
+Usuario "1" o-- "0..*" ClienteUsuario : mapeia <
+Cliente "1" o-- "0..*" Convite : emite
+
+Banco "1" o-- "0..*" AgenciaBancaria
+AgenciaBancaria "1" o-- "0..*" ContaBancaria
+Cliente "1" o-- "0..*" ContaBancaria
+
+Projeto "1" o-- "0..*" ContaProjeto
+ContaProjeto "1" o-- "1" ContaBancaria
+
+ContaBancaria "1" o-- "0..*" MovimentoBancario
+ArquivoRecebido "1" o-- "0..*" MovimentoBancario
+ContaBancaria "1" o-- "0..*" MovimentoDiarioSintetico
+
+FundoAtivo "1" o-- "0..*" HistoricoCotas
+ContaBancaria "1" o-- "0..*" ContaFundo
+FundoAtivo "1" o-- "0..*" ContaFundo
+MovimentoDiarioSintetico "1" o-- "0..*" HistoricoContaAtivo
+
+ContaBancaria "1" o-- "0..*" HistoricoContaPoupanca
+ContaBancaria "1" o-- "0..*" SaldoBancarioPublicado
+
+' ================= Enum Links =================
+Usuario ..> TipoUsuario : usa
+Usuario ..> StatusUsuario : usa
+MovimentoBancario ..> Natureza : usa
+MovimentoBancario ..> OrigemMov : usa
+Convite ..> StatusConvite : usa
+@enduml

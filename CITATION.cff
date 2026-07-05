@@ -1,0 +1,38 @@
+cff-version: 1.0.1
+message: Please cite this software using these metadata.
+title: SINAP - Sistema de Navegação de Portfólio
+authors:
+  - family-names: Santos
+    given-names: Arthur Henrique Araujo
+  - family-names: Silva
+    given-names: Davi Fernandes Ferreira
+  - family-names: Pereira
+    given-names: Eddie Christian
+  - family-names: de Jesus
+    given-names: Lucas Jácome Magalhães
+  - family-names: do Nascimento
+    given-names: Lucas Ribeiro
+  - family-names: de Almeida
+    given-names: Victor Ferreira
+  - family-names: Carvalho
+    given-names: Joyce Christina de Paiva
+    name-suffix: Professor
+    affiliation: PUC Minas
+  - family-names: Nascimento
+    given-names: Michelle Nery
+    name-suffix: Professor
+    affiliation: PUC Minas
+  - family-names: da Silva
+    given-names: Soraia Lúcia
+    name-suffix: Professor
+    affiliation: PUC Minas
+keywords:
+  - monitoramento financeiro
+  - portfólio de projetos
+  - cloud computing
+  - sistemas de informação
+  - fundações universitárias
+repository-code: https://github.com/ICEI-PUC-Minas-PPLES-TI/plf-es-2025-2-ti4-1254100-sismop
+license: CC-BY-4.0
+version: 1.0.0
+date-released: 2025-03-12
